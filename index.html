@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FI Calculator — Financial Independence Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#0f0f11;--bg2:#16161a;--bg3:#1e1e24;--bg4:#26262e;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0efe8;--text2:#9997a0;--text3:#5c5a65;
+  --accent:#c8f064;--accent2:#a8d44e;
+  --accent-dim:rgba(200,240,100,0.1);--accent-dim2:rgba(200,240,100,0.05);
+  --blue:#5b8ff9;--blue-dim:rgba(91,143,249,0.12);
+  --teal:#3ecfb2;--teal-dim:rgba(62,207,178,0.1);
+  --amber:#f4a535;--amber-dim:rgba(244,165,53,0.1);
+  --red:#f06565;--purple:#a78bfa;--purple-dim:rgba(167,139,250,0.1);
+  --radius:12px;--radius-sm:8px;--radius-lg:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;}
+
+/* HEADER */
+.hdr{border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;height:60px;position:sticky;top:0;background:rgba(15,15,17,0.97);backdrop-filter:blur(16px);z-index:300;}
+.logo{font-family:'DM Serif Display',serif;font-size:1.2rem;letter-spacing:-0.01em;flex-shrink:0;margin-right:2rem;}
+.logo span{color:var(--accent);}
+.nav-tabs{display:flex;align-items:stretch;height:60px;}
+.nav-tab{display:flex;align-items:center;gap:6px;padding:0 1.25rem;font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;transition:color 0.15s,border-color 0.15s;letter-spacing:0.04em;white-space:nowrap;}
+.nav-tab:hover{color:var(--text2);}
+.nav-tab.active{color:var(--text);border-bottom-color:var(--accent);}
+.hdr-space{flex:1;}
+.hdr-tag{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;}
+
+/* GUIDE */
+#guidePage{display:block;}
+#calcPage{display:none;}
+.g-hero{text-align:center;padding:5rem 2rem 4rem;max-width:680px;margin:0 auto;}
+.g-eyebrow{font-size:11px;font-family:'DM Mono',monospace;color:var(--accent);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:1.25rem;}
+.g-hero h1{font-family:'DM Serif Display',serif;font-size:3rem;line-height:1.1;margin-bottom:1.25rem;letter-spacing:-0.02em;}
+.g-hero h1 em{color:var(--accent);font-style:normal;}
+.g-hero p{font-size:1.05rem;color:var(--text2);max-width:520px;margin:0 auto 2.5rem;line-height:1.75;}
+.g-cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#0f0f11;font-family:'DM Mono',monospace;font-size:13px;font-weight:500;padding:13px 30px;border-radius:100px;border:none;cursor:pointer;transition:background 0.15s,transform 0.1s;letter-spacing:0.04em;}
+.g-cta:hover{background:var(--accent2);transform:translateY(-1px);}
+.g-cta:active{transform:translateY(0);}
+.g-section{max-width:860px;margin:0 auto;padding:0 1.5rem 4rem;}
+.g-divider{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;}
+.g-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:3rem;}
+.concept-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;}
+.c-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:1rem;}
+.c-icon.gr{background:var(--accent-dim);}
+.c-icon.bl{background:var(--blue-dim);}
+.c-icon.tl{background:var(--teal-dim);}
+.c-icon.am{background:var(--amber-dim);}
+.c-icon.pu{background:var(--purple-dim);}
+.c-title{font-size:14px;font-weight:500;margin-bottom:6px;}
+.c-body{font-size:13px;color:var(--text2);line-height:1.65;}
+.c-body strong{color:var(--text);font-weight:500;}
+.feat-list{display:flex;flex-direction:column;gap:1px;margin-bottom:3rem;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.feat-item{background:var(--bg2);}
+.feat-hdr{display:flex;align-items:center;gap:12px;padding:1rem 1.25rem;cursor:pointer;user-select:none;transition:background 0.1s;}
+.feat-hdr:hover{background:var(--bg3);}
+.feat-num{width:24px;height:24px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);flex-shrink:0;}
+.feat-title{font-size:14px;font-weight:500;flex:1;}
+.feat-badge{font-size:10px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:4px;letter-spacing:0.05em;}
+.feat-badge.gr{background:var(--accent-dim);color:var(--accent);}
+.feat-badge.bl{background:var(--blue-dim);color:var(--blue);}
+.feat-badge.pu{background:var(--purple-dim);color:var(--purple);}
+.feat-badge.tl{background:var(--teal-dim);color:var(--teal);}
+.feat-chev{color:var(--text3);font-size:12px;transition:transform 0.2s;flex-shrink:0;}
+.feat-body{padding:0 1.25rem 1.25rem 3.5rem;font-size:13px;color:var(--text2);line-height:1.7;display:none;}
+.feat-body.open{display:block;}
+.feat-body ul{padding-left:1.25rem;margin-top:0.5rem;}
+.feat-body li{margin-bottom:4px;}
+.feat-body strong{color:var(--text);font-weight:500;}
+.feat-tip{display:flex;gap:8px;background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px;margin-top:0.75rem;border-left:2px solid var(--accent);}
+.feat-tip-i{flex-shrink:0;color:var(--accent);font-size:13px;}
+.feat-tip-t{font-size:12px;color:var(--text2);}
+.glos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:3rem;}
+.glos-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.1rem;}
+.glos-term{font-size:11px;font-family:'DM Mono',monospace;color:var(--accent);letter-spacing:0.06em;margin-bottom:4px;}
+.glos-def{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* SCENARIO BAR */
+.sc-bar{border-bottom:1px solid var(--border);background:var(--bg2);padding:0 1.5rem;display:flex;align-items:center;gap:8px;height:50px;overflow-x:auto;position:sticky;top:60px;z-index:190;}
+.sc-bar::-webkit-scrollbar{height:3px;}
+.sc-bar::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+.sc-tab{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-sm);border:1px solid transparent;font-size:12px;font-family:'DM Mono',monospace;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0;}
+.sc-tab:hover{border-color:var(--border2);color:var(--text);}
+.sc-tab.active{background:var(--bg3);border-color:var(--border2);color:var(--text);}
+.sc-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.sc-rm{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;line-height:1;padding:0 0 0 2px;transition:color 0.15s;display:none;}
+.sc-tab:hover .sc-rm,.sc-tab.active .sc-rm{display:inline;}
+.sc-rm:hover{color:var(--red);}
+.sc-div{width:1px;height:20px;background:var(--border);flex-shrink:0;}
+.sc-new{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--radius-sm);border:1px dashed var(--border2);font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.15s;}
+.sc-new:hover{border-color:var(--accent);color:var(--accent);}
+.sc-save{display:flex;align-items:center;gap:5px;padding:5px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.15s;margin-left:auto;}
+.sc-save:hover{border-color:var(--accent);color:var(--accent);}
+.sc-save.saved{border-color:rgba(200,240,100,0.3);color:var(--accent);}
+.sc-exp{display:flex;align-items:center;gap:5px;padding:5px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.15s;}
+.sc-exp:hover{border-color:var(--blue);color:var(--blue);}
+
+/* APP LAYOUT */
+.app{max-width:1160px;margin:0 auto;padding:2rem 1.5rem 5rem;display:grid;grid-template-columns:390px 1fr;gap:1.5rem;align-items:start;}
+.left-col,.right-col{display:flex;flex-direction:column;gap:1.25rem;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.card-hdr{padding:0.875rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-title{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);letter-spacing:0.08em;text-transform:uppercase;}
+.card-body{padding:1.25rem;}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;}
+.field input,.field select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:7px 10px;width:100%;outline:none;transition:border-color 0.15s;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
+.field input.pfx{padding-left:20px;}
+.field input.sfx{padding-right:26px;}
+.iw{position:relative;}
+.ip{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--text3);font-family:'DM Mono',monospace;font-size:12px;pointer-events:none;}
+.is{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--text3);font-family:'DM Mono',monospace;font-size:12px;pointer-events:none;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fg.mb{margin-bottom:0.75rem;}
+
+/* ACCOUNT ITEMS */
+.acct-list{display:flex;flex-direction:column;gap:0.75rem;}
+.acct-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.15s;}
+.acct-item:hover{border-color:var(--border2);}
+.acct-hdr{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none;}
+.acct-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.acct-name{background:transparent;border:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;flex:1;outline:none;min-width:0;}
+.acct-name::placeholder{color:var(--text3);}
+.badge{font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;flex-shrink:0;}
+.badge.stock{background:var(--blue-dim);color:var(--blue);}
+.badge.rental{background:var(--accent-dim);color:var(--accent);}
+.badge.proj{background:var(--purple-dim);color:var(--purple);}
+.acct-tog{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px;transition:color 0.15s;flex-shrink:0;}
+.acct-tog:hover{color:var(--text2);background:var(--bg4);}
+.acct-rm{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;padding:0 2px;transition:color 0.15s;flex-shrink:0;}
+.acct-rm:hover{color:var(--red);}
+
+/* STOCK FIELDS */
+.stock-fields{padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stock-fields.collapsed{display:none;}
+
+/* RENTAL TABS */
+.rental-fields{padding:0 12px 12px;}
+.rental-fields.collapsed{display:none;}
+.r-tabs{display:flex;gap:2px;padding:8px 0 0;border-top:1px solid var(--border);margin-bottom:0;}
+.r-tab{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:0.05em;padding:5px 12px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;border:1px solid transparent;border-bottom:none;cursor:pointer;color:var(--text3);background:transparent;transition:all 0.12s;}
+.r-tab:hover{color:var(--text2);}
+.r-tab.active{background:var(--bg4);border-color:var(--border2);color:var(--text);}
+.r-panel{display:none;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 0;}
+.r-panel.active{display:grid;}
+.exp-sum{grid-column:1/-1;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);padding:7px 10px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.exp-sum-lbl{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase;}
+.exp-sum-val{font-size:13px;font-family:'DM Mono',monospace;color:var(--red);}
+.exp-note{grid-column:1/-1;font-size:11px;color:var(--text3);line-height:1.5;padding-top:6px;}
+
+/* ADD BUTTON */
+.add-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;background:transparent;border:1px dashed var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-size:12px;font-family:'DM Mono',monospace;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em;margin-top:0.75rem;}
+.add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim2);}
+
+/* PLAN */
+.plan-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.plan-toggle input[type=checkbox]{width:16px;height:16px;accent-color:var(--purple);cursor:pointer;}
+.plan-toggle span{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;letter-spacing:0.04em;}
+.plan-body{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);}
+.plan-note{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;line-height:1.5;margin-bottom:0.875rem;}
+.gen-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.25);border-radius:var(--radius-sm);color:var(--purple);font-size:12px;font-family:'DM Mono',monospace;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em;margin-top:0.875rem;}
+.gen-btn:hover{background:rgba(167,139,250,0.15);border-color:rgba(167,139,250,0.4);}
+
+/* HERO RESULTS */
+.hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;background:radial-gradient(circle,rgba(200,240,100,0.05) 0%,transparent 70%);pointer-events:none;}
+.fi-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:100px;font-size:11px;font-family:'DM Mono',monospace;letter-spacing:0.06em;margin-bottom:1rem;}
+.fi-badge.on{background:rgba(200,240,100,0.14);color:var(--accent);}
+.fi-badge.off{background:var(--blue-dim);color:var(--blue);}
+.fi-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.hero-top{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem;}
+.hero-cf{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;padding:1rem;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);}
+.hm-lbl{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;}
+.hm-val{font-family:'DM Serif Display',serif;font-size:1.6rem;line-height:1.1;}
+.hm-val.ac{color:var(--accent);}
+.hm-val.tl{color:var(--teal);}
+.hm-val.am{color:var(--amber);}
+.hm-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.prog{margin-top:0.25rem;}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:5px;}
+.prog-track{height:5px;background:var(--bg4);border-radius:100px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:100px;background:var(--accent);transition:width 0.4s ease;max-width:100%;}
+.prog-fill.blue{background:var(--blue);}
+.coast-banner{padding:9px 13px;border-radius:var(--radius-sm);font-size:12px;margin-top:0.875rem;line-height:1.5;color:var(--text2);background:var(--bg3);border:1px solid var(--border);}
+.coast-banner.reached{background:rgba(91,143,249,0.08);color:#7ba8fb;border-color:rgba(91,143,249,0.18);}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.875rem 1rem;}
+.sb-lbl{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;}
+.sb-val{font-size:1.05rem;font-weight:500;font-family:'DM Mono',monospace;color:var(--text);}
+.sb-val.g{color:var(--accent);}
+.sb-val.t{color:var(--teal);}
+.sb-val.a{color:var(--amber);}
+.sb-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* CHARTS & TABLES */
+.chart-wrap{position:relative;width:100%;height:300px;}
+.chart-wrap.sm{height:200px;}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:0.75rem 1.25rem;border-top:1px solid var(--border);}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;}
+.leg-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.dtbl{width:100%;border-collapse:collapse;font-size:12px;}
+.dtbl th{color:var(--text3);font-weight:400;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.07em;text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);}
+.dtbl td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;}
+.dtbl tr:last-child td{border-bottom:none;font-weight:500;}
+.dtbl .pos{color:var(--accent);}
+.dtbl .neg{color:var(--red);}
+.dtbl .muted{color:var(--text3);}
+.dtbl .purp{color:var(--purple);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.5rem;width:360px;max-width:90vw;}
+.modal-title{font-size:14px;font-weight:500;margin-bottom:1rem;}
+.modal-inp{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:9px 12px;width:100%;outline:none;transition:border-color 0.15s;margin-bottom:1rem;}
+.modal-inp:focus{border-color:var(--accent);}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;}
+.modal-btn{padding:7px 18px;border-radius:var(--radius-sm);font-size:12px;font-family:'DM Mono',monospace;cursor:pointer;transition:all 0.15s;border:1px solid var(--border2);background:transparent;color:var(--text2);}
+.modal-btn:hover{color:var(--text);border-color:var(--text2);}
+.modal-btn.prim{background:var(--accent);color:#0f0f11;border-color:var(--accent);}
+.modal-btn.prim:hover{background:var(--accent2);}
+
+/* MISC */
+.footer{text-align:center;padding:2rem;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.card,.hero,.concept-card,.feat-item,.glos-item{animation:fadeUp 0.25s ease both;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr;padding:1rem;}
+  .hero-top{grid-template-columns:1fr 1fr;}
+  .concept-grid,.glos-grid{grid-template-columns:1fr;}
+  .g-hero h1{font-size:2.2rem;}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">FI<span>.</span>Calc</div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" id="tabGuide" onclick="showPage('guide')">&#9654; Guide</button>
+    <button class="nav-tab" id="tabCalc" onclick="showPage('calc')">&#9783; Calculator</button>
+  </nav>
+  <div class="hdr-space"></div>
+  <div class="hdr-tag">Financial Independence Planner</div>
+</header>
+
+<!-- ═══ GUIDE PAGE ═══ -->
+<div id="guidePage">
+  <div class="g-hero">
+    <div class="g-eyebrow">How to use FI.Calc</div>
+    <h1>Plan your path to <em>Financial Independence</em></h1>
+    <p>FI.Calc is a free, private, browser-based tool for modeling your journey to Financial Independence — using stocks, rental properties, or both. No account needed. Your data never leaves your device.</p>
+    <button class="g-cta" onclick="showPage('calc')">Open the Calculator &#8594;</button>
+  </div>
+
+  <div class="g-section">
+    <div class="g-divider"><span>Key concepts</span></div>
+    <div class="concept-grid">
+      <div class="concept-card"><div class="c-icon gr">&#9670;</div><div class="c-title">Financial Independence (FI)</div><div class="c-body">FI is the point where your investments and passive income can fund your lifestyle indefinitely. Your <strong>FI target</strong> = Annual spending ÷ Safe withdrawal rate. At 4% SWR and $80K/yr spending, your target is $2,000,000.</div></div>
+      <div class="concept-card"><div class="c-icon bl">&#9670;</div><div class="c-title">Coast FI</div><div class="c-body">Coast FI is when your stock portfolio will compound to cover your <em>remaining income gap</em> by retirement — without another contribution. This calculator factors in rental cashflow: if rentals cover $30K/yr of your $80K goal, stocks only need to produce $50K/yr, dramatically lowering your Coast FI target.</div></div>
+      <div class="concept-card"><div class="c-icon tl">&#9670;</div><div class="c-title">Safe Withdrawal Rate (SWR)</div><div class="c-body"><strong>4% is the classic benchmark</strong> (the "4% Rule") based on historical stock returns. Conservative investors use 3–3.5%. With substantial rental income, you may tolerate a higher rate since you rely less on stock withdrawals.</div></div>
+      <div class="concept-card"><div class="c-icon am">&#9670;</div><div class="c-title">Real vs. nominal returns</div><div class="c-body">This calculator uses <strong>real (inflation-adjusted) returns</strong>. All growth rates should reflect what you expect above inflation. The S&amp;P 500 has averaged ~7% real annually. Real estate appreciation runs 2–3% real. Rent growth tracks inflation at 2–3%.</div></div>
+      <div class="concept-card"><div class="c-icon pu">&#9670;</div><div class="c-title">Rental cashflow</div><div class="c-body">Cashflow = gross rent minus mortgage payment (P&amp;I only). The vacancy &amp; expenses tab lets you set a permanent reserve for vacancy, maintenance, management, and CapEx. Unlike the mortgage, this reserve never goes away — even after the loan is paid off.</div></div>
+      <div class="concept-card"><div class="c-icon gr">&#9670;</div><div class="c-title">Net worth vs. liquid</div><div class="c-body">This calculator tracks total net worth — stocks plus real estate equity. RE equity is illiquid. Your retirement income uses stock withdrawals + rental cashflow, not total equity — giving a more realistic spending picture.</div></div>
+    </div>
+
+    <div class="g-divider"><span>Feature walkthrough</span></div>
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">1</span><span class="feat-title">Your situation — the foundation</span><span class="feat-badge gr">start here</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body open"><p>Set your <strong>current age</strong>, <strong>target retirement age</strong>, <strong>annual spending goal</strong> (in today's dollars), and <strong>safe withdrawal rate</strong>. These four numbers drive every other output.</p><ul><li><strong>Annual spending goal</strong> — include housing, travel, food, healthcare, discretionary spending.</li><li><strong>SWR</strong> — 4% is standard. Use 3–3.5% for conservative planning. Higher if substantial rental income reduces stock reliance.</li></ul><div class="feat-tip"><span class="feat-tip-i">&#9670;</span><span class="feat-tip-t">Your FI target updates live in the results panel as you type. Watch it shift as you change spending or SWR.</span></div></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">2</span><span class="feat-title">Stock &amp; investment accounts</span><span class="feat-badge bl">investments</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body"><p>Add each account separately — 401(k), Roth IRA, brokerage, HSA, etc. Each has its own balance, annual contribution, and expected return rate.</p><ul><li><strong>Balance</strong> — current total value today.</li><li><strong>Annual contribution</strong> — how much you add per year (include employer match).</li><li><strong>Expected return</strong> — use real return. 7% is the long-run estimate for diversified stocks.</li></ul><div class="feat-tip"><span class="feat-tip-i">&#9670;</span><span class="feat-tip-t">Each account gets a unique color in the net worth chart so you can see relative contributions over time.</span></div></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">3</span><span class="feat-title">Rental properties — owned today</span><span class="feat-badge gr">real estate</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body"><p>Add each property you own. Two tabs per property: <strong>Property</strong> (all the financial details) and <strong>Vacancy &amp; Expenses</strong>.</p><ul><li><strong>Property tab</strong> — value, mortgage balance, rate, term, gross rent, payment, appreciation rate, rent growth rate.</li><li><strong>Vacancy &amp; Expenses tab</strong> — set a reserve as a % of rent (e.g. 20%), a fixed $/month (e.g. $500), or both. This deduction is <em>permanent</em> — it stays after the mortgage is paid off, unlike the mortgage payment which falls away.</li></ul><div class="feat-tip"><span class="feat-tip-i">&#9670;</span><span class="feat-tip-t">When the mortgage pays off, cashflow jumps — but your expense reserve keeps the number realistic long-term. This is the most honest way to model real cashflow.</span></div></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">4</span><span class="feat-title">RE acquisition plan — future properties</span><span class="feat-badge pu">projection</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body"><p>Enable this section to model future acquisitions. Fill in the template defaults and click <strong>Generate property cards</strong>. Each projected purchase becomes a fully editable card — same layout as owned rentals, including the Vacancy &amp; Expenses tab.</p><ul><li><strong>First purchase age &amp; cadence</strong> — when you start and how often you buy.</li><li><strong>Template fields</strong> — price, down %, mortgage rate, term, starting cashflow mode, appreciation, rent growth.</li><li><strong>After generating</strong> — edit any card individually. Add more manually with "+ Add projected property."</li></ul><div class="feat-tip"><span class="feat-tip-i">&#9670;</span><span class="feat-tip-t">Projected properties appear in purple in the charts. The sawtooth cashflow pattern shows each new purchase resetting toward zero before growing as rents outpace the fixed payment.</span></div></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">5</span><span class="feat-title">Results dashboard</span><span class="feat-badge tl">results</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body"><p>The right panel updates live as you change any input.</p><ul><li><strong>FI target</strong> — required net worth based on spending and SWR.</li><li><strong>Net worth today</strong> — stocks + all real estate equity.</li><li><strong>Monthly cashflow now / at retirement</strong> — net rental income today, and projected rent + stock withdrawals at retirement.</li><li><strong>FI progress bar</strong> — current net worth as % of target.</li><li><strong>Coast FI progress bar</strong> — rental-adjusted. Rental income offsets spending, so your stocks only need to cover the remaining gap — making Coast FI easier to reach.</li><li><strong>Coast FI banner</strong> — shows your number, what rentals cover, and the remaining stock gap.</li></ul></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">6</span><span class="feat-title">Scenarios — saving and comparing</span><span class="feat-badge bl">scenarios</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body"><p>The scenario bar lets you save and compare multiple plans.</p><ul><li><strong>Save</strong> — persists current inputs. Button turns amber when unsaved.</li><li><strong>New scenario</strong> — fresh copy with defaults. Model "retire at 55" vs "retire at 60."</li><li><strong>Switch scenarios</strong> — click any tab; auto-saves before switching.</li><li><strong>Rename</strong> — double-click a tab name.</li><li><strong>Export JSON</strong> — download all scenarios for backup or sharing.</li></ul><div class="feat-tip"><span class="feat-tip-i">&#9670;</span><span class="feat-tip-t">Build a "Base case," "Optimistic," and "Conservative" scenario to understand your full range of outcomes.</span></div></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-hdr" onclick="togFeat(this)"><span class="feat-num">7</span><span class="feat-title">Charts</span><span class="feat-badge tl">visuals</span><span class="feat-chev">&#9660;</span></div>
+        <div class="feat-body"><ul><li><strong>Net worth projection</strong> — stacked bars show each account and property's equity by year. Dashed white = total net worth; dashed green = FI target. When white crosses green, you've hit FI.</li><li><strong>Monthly cashflow</strong> — total net cashflow from all properties over time. Sawtooth pattern shows each new acquisition resetting toward zero.</li><li><strong>Property &amp; account tables</strong> — breakdowns at retirement with value, equity, and cashflow per asset.</li></ul></div>
+      </div>
+    </div>
+
+    <div class="g-divider"><span>Quick reference</span></div>
+    <div class="glos-grid">
+      <div class="glos-item"><div class="glos-term">FI Target</div><div class="glos-def">Annual spending ÷ SWR. The portfolio size needed to be financially independent.</div></div>
+      <div class="glos-item"><div class="glos-term">Coast FI</div><div class="glos-def">The stock portfolio size where no more contributions are needed — accounting for rental income offsetting spending.</div></div>
+      <div class="glos-item"><div class="glos-term">SWR</div><div class="glos-def">Safe withdrawal rate — % of portfolio withdrawn annually. 4% is the classic benchmark.</div></div>
+      <div class="glos-item"><div class="glos-term">Real return</div><div class="glos-def">Return above inflation. Use real rates for all inputs in this calculator.</div></div>
+      <div class="glos-item"><div class="glos-term">Equity</div><div class="glos-def">Property value minus mortgage balance. Grows via appreciation + amortization.</div></div>
+      <div class="glos-item"><div class="glos-term">Cashflow</div><div class="glos-def">Gross rent minus mortgage payment minus expense reserve.</div></div>
+      <div class="glos-item"><div class="glos-term">Breakeven</div><div class="glos-def">Rent equals mortgage payment — $0 cashflow at purchase before expenses.</div></div>
+      <div class="glos-item"><div class="glos-term">P&amp;I</div><div class="glos-def">Principal and interest — the mortgage payment, excluding taxes/insurance escrow.</div></div>
+    </div>
+  </div>
+</div><!-- /guidePage -->
+
+<!-- ═══ CALCULATOR PAGE ═══ -->
+<div id="calcPage">
+  <div class="sc-bar" id="scBar">
+    <div class="sc-div"></div>
+    <button class="sc-new" onclick="newScenario()">+ New scenario</button>
+    <button class="sc-save" id="saveBtn" onclick="saveScenario()">&#10003; Save</button>
+    <button class="sc-exp" onclick="exportAll()">&#8595; Export JSON</button>
+  </div>
+
+  <div class="app">
+    <div class="left-col">
+
+      <!-- SITUATION -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Your situation</span></div>
+        <div class="card-body">
+          <div class="fg mb">
+            <div class="field"><label>Current age</label><div class="iw"><input type="number" id="currentAge" value="30" min="18" max="70" oninput="md();recalc()"></div></div>
+            <div class="field"><label>Target retire age</label><div class="iw"><input type="number" id="retireAge" value="60" min="30" max="80" oninput="md();recalc()"></div></div>
+          </div>
+          <div class="fg mb">
+            <div class="field"><label>Annual spending goal</label><div class="iw"><span class="ip">$</span><input type="number" id="annualSpend" class="pfx" value="80000" step="5000" oninput="md();recalc()"></div></div>
+            <div class="field"><label>Safe withdrawal rate</label><div class="iw"><input type="number" id="swr" value="4" min="2" max="8" step="0.1" class="sfx" oninput="md();recalc()"><span class="is">%</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STOCK ACCOUNTS -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Stock &amp; investment accounts</span></div>
+        <div class="card-body">
+          <div class="acct-list" id="stockList"></div>
+          <button class="add-btn" onclick="addStock()">+ Add account</button>
+        </div>
+      </div>
+
+      <!-- OWNED RENTALS -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Rental properties</span></div>
+        <div class="card-body">
+          <div class="acct-list" id="rentalList"></div>
+          <button class="add-btn" onclick="addRental()">+ Add property</button>
+        </div>
+      </div>
+
+      <!-- RE PLAN -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">RE acquisition plan</span><span class="badge proj">projection</span></div>
+        <div class="card-body">
+          <label class="plan-toggle">
+            <input type="checkbox" id="planEnabled" onchange="onPlanToggle()">
+            <span>Project future property acquisitions</span>
+          </label>
+          <div class="plan-body" id="planBody" style="display:none">
+            <p class="plan-note">Set template defaults below, then generate editable property cards. Customize each one individually after generating.</p>
+            <div class="fg mb">
+              <div class="field"><label>First purchase age</label><div class="iw"><input type="number" id="planStart" value="33" min="18" max="70" oninput="md()"></div></div>
+              <div class="field"><label>Buy every (years)</label><div class="iw"><input type="number" id="planCadence" value="3" min="1" max="10" oninput="md()"></div></div>
+            </div>
+            <div class="fg mb">
+              <div class="field"><label>Purchase price</label><div class="iw"><span class="ip">$</span><input type="number" id="planPrice" class="pfx" value="400000" step="10000" oninput="md()"></div></div>
+              <div class="field"><label>Down payment</label><div class="iw"><input type="number" id="planDown" value="20" min="3" max="50" step="1" class="sfx" oninput="md()"><span class="is">%</span></div></div>
+            </div>
+            <div class="fg mb">
+              <div class="field"><label>Mortgage rate</label><div class="iw"><input type="number" id="planRate" value="6.5" min="2" max="15" step="0.1" class="sfx" oninput="md()"><span class="is">%</span></div></div>
+              <div class="field"><label>Loan term (yrs)</label><div class="iw"><input type="number" id="planTerm" value="30" min="10" max="30" step="5" oninput="md()"></div></div>
+            </div>
+            <div class="fg mb">
+              <div class="field"><label>Annual appreciation</label><div class="iw"><input type="number" id="planApp" value="3" min="0" max="15" step="0.5" class="sfx" oninput="md()"><span class="is">%</span></div></div>
+              <div class="field"><label>Rent growth / yr</label><div class="iw"><input type="number" id="planRentG" value="3" min="0" max="15" step="0.5" class="sfx" oninput="md()"><span class="is">%</span></div></div>
+            </div>
+            <div class="field" style="margin-bottom:0.75rem">
+              <label>Starting cashflow</label>
+              <div class="iw"><select id="planCFMode" onchange="md();togglePlanCF()"><option value="breakeven">Breakeven ($0/mo)</option><option value="custom">Custom amount</option></select></div>
+            </div>
+            <div class="fg mb" id="planCFRow" style="display:none">
+              <div class="field"><label>Monthly CF at purchase</label><div class="iw"><span class="ip">$</span><input type="number" id="planCFAmt" class="pfx" value="200" step="50" oninput="md()"></div></div>
+            </div>
+            <button class="gen-btn" onclick="generateProjected()">&#9654; Generate property cards</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTED PROPERTIES -->
+      <div class="card" id="projCard" style="display:none">
+        <div class="card-hdr"><span class="card-title">Projected properties</span><span class="badge proj">editable</span></div>
+        <div class="card-body">
+          <div class="acct-list" id="projList"></div>
+          <button class="add-btn" onclick="addProjected()">+ Add projected property</button>
+        </div>
+      </div>
+
+    </div><!-- /left-col -->
+
+    <div class="right-col">
+      <div class="hero">
+        <div class="fi-badge off" id="fiBadge"><span class="fi-dot"></span><span id="fiBadgeText">Building toward FI</span></div>
+        <div class="hero-top">
+          <div><div class="hm-lbl">FI target</div><div class="hm-val ac" id="h-fitarget">—</div><div class="hm-sub" id="h-swrsub">at 4% SWR</div></div>
+          <div><div class="hm-lbl">Net worth today</div><div class="hm-val" id="h-nwnow">—</div><div class="hm-sub">stocks + RE equity</div></div>
+          <div><div class="hm-lbl">Projected at retire</div><div class="hm-val" id="h-nwretire">—</div><div class="hm-sub" id="h-yearsaway">—</div></div>
+          <div><div class="hm-lbl">FI progress</div><div class="hm-val" id="h-fipct">—</div><div class="hm-sub">of target today</div></div>
+        </div>
+        <div class="hero-cf">
+          <div><div class="hm-lbl">Monthly cashflow — now</div><div class="hm-val tl" id="h-cfnow">—</div><div class="hm-sub">net rent, owned properties</div></div>
+          <div><div class="hm-lbl">Monthly income — at retirement</div><div class="hm-val am" id="h-cfretire">—</div><div class="hm-sub">rent + stock withdrawals</div></div>
+        </div>
+        <div class="prog">
+          <div class="prog-lbl"><span>FI progress today</span><span id="p-fipct">—</span></div>
+          <div class="prog-track"><div class="prog-fill" id="fiBar" style="width:0%"></div></div>
+        </div>
+        <div class="prog" style="margin-top:8px">
+          <div class="prog-lbl"><span>Coast FI progress (stocks + rental offset)</span><span id="p-coastpct">—</span></div>
+          <div class="prog-track"><div class="prog-fill blue" id="coastBar" style="width:0%"></div></div>
+        </div>
+        <div class="coast-banner" id="coastBanner"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Income at retirement</span></div>
+        <div class="card-body">
+          <div class="stat-grid">
+            <div class="stat-box"><div class="sb-lbl">Stock withdrawal</div><div class="sb-val g" id="s-stocks">—</div><div class="sb-sub">per year at SWR</div></div>
+            <div class="stat-box"><div class="sb-lbl">Net rental cashflow</div><div class="sb-val t" id="s-rental">—</div><div class="sb-sub">per year</div></div>
+            <div class="stat-box"><div class="sb-lbl">Total annual income</div><div class="sb-val" id="s-total">—</div><div class="sb-sub">vs <span id="s-goal">—</span> goal</div></div>
+            <div class="stat-box"><div class="sb-lbl">Monthly income</div><div class="sb-val a" id="s-monthly">—</div><div class="sb-sub">at retirement</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Net worth projection</span></div>
+        <div class="card-body" style="padding-bottom:0.5rem"><div class="chart-wrap"><canvas id="growthChart" role="img" aria-label="Net worth projection">Net worth over time.</canvas></div></div>
+        <div class="legend" id="growthLegend"></div>
+      </div>
+
+      <div class="card" id="cfCard">
+        <div class="card-hdr"><span class="card-title">Monthly rental cashflow</span></div>
+        <div class="card-body" style="padding-bottom:0.5rem"><div class="chart-wrap sm"><canvas id="cfChart" role="img" aria-label="Monthly cashflow">Cashflow over time.</canvas></div></div>
+      </div>
+
+      <div class="card" id="propCard">
+        <div class="card-hdr"><span class="card-title">Property snapshot at retirement</span></div>
+        <div style="overflow-x:auto">
+          <table class="dtbl"><thead><tr><th>Property</th><th>Type</th><th>Value at retire</th><th>Equity</th><th>CF now</th><th>CF at retire</th></tr></thead>
+          <tbody id="propTbody"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Account snapshot at retirement</span></div>
+        <div style="overflow-x:auto">
+          <table class="dtbl"><thead><tr><th>Account</th><th>Balance today</th><th>Annual contrib.</th><th>Return</th><th>Value at retire</th></tr></thead>
+          <tbody id="stockTbody"></tbody></table>
+        </div>
+      </div>
+    </div><!-- /right-col -->
+  </div><!-- /app -->
+
+  <footer class="footer">All projections are real (inflation-adjusted) &nbsp;·&nbsp; Educational only — not financial advice &nbsp;·&nbsp; Data saved locally in your browser</footer>
+</div><!-- /calcPage -->
+
+<div class="modal-bg" id="renameModal">
+  <div class="modal">
+    <div class="modal-title">Rename scenario</div>
+    <input class="modal-inp" id="renameInput" type="text" placeholder="Scenario name" maxlength="40">
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn prim" onclick="confirmRename()">Rename</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PALETTE ──────────────────────────────────────────────────────────────────
+const SC  = ['#5b8ff9','#c8f064','#3ecfb2','#f4a535','#a78bfa','#f07c5b','#f472b6'];
+const SKC = ['#5b8ff9','#c8f064','#3ecfb2','#f4a535','#a78bfa','#f07c5b','#f472b6','#4ade80','#38bdf8'];
+const RNC = ['#c8f064','#3ecfb2','#f4a535','#a78bfa','#f07c5b','#5b8ff9','#f472b6','#4ade80'];
+const PJC = ['#a78bfa','#c4b5fd','#8b5cf6','#ddd6fe','#7c3aed','#ede9fe','#6d28d9','#9333ea'];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+const SKEY = 'fi_calc_v5b';
+let scenarios=[], activeId=null, dirty=false;
+let stocks=[], rentals=[], projected=[];
+let skId=0, rnId=0, pjId=0;
+let gChart=null, cfChart=null;
+
+// ── PAGE NAV ─────────────────────────────────────────────────────────────────
+function showPage(p){
+  const isC = p==='calc';
+  document.getElementById('guidePage').style.display = isC?'none':'block';
+  document.getElementById('calcPage').style.display  = isC?'block':'none';
+  document.getElementById('tabGuide').classList.toggle('active',!isC);
+  document.getElementById('tabCalc').classList.toggle('active',isC);
+  if(isC) setTimeout(recalc,50);
+}
+function togFeat(hdr){
+  const b=hdr.nextElementSibling, c=hdr.querySelector('.feat-chev');
+  const o=b.classList.toggle('open');
+  c.style.transform=o?'rotate(180deg)':'';
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+function init(){
+  try{ const r=localStorage.getItem(SKEY); if(r) scenarios=JSON.parse(r); }catch(e){ scenarios=[]; }
+  if(scenarios.length===0){
+    mkScenario('Base case',true);
+    loadDefaults();
+    save(true);
+  } else {
+    switchSc(scenarios[0].id,false);
+  }
+  renderBar();
+  recalc();
+}
+function loadDefaults(){
+  sf('currentAge',30); sf('retireAge',60); sf('annualSpend',80000); sf('swr',4);
+  addStock({name:'Brokerage / 401(k)',balance:50000,contrib:10000,rate:7});
+  addRental({name:'Rental Property 1',value:350000,mortgage:280000,mortRate:6.5,termYears:30,rent:2800,payment:2100,appreciation:3,rentGrowth:3,expMode:'none',expPct:0,expFixed:0});
+}
+
+// ── SCENARIOS ────────────────────────────────────────────────────────────────
+function mkScenario(name,setActive){
+  const id='sc_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+  scenarios.push({id,name,color:SC[scenarios.length%SC.length],data:null});
+  if(setActive) activeId=id;
+  return id;
+}
+function newScenario(){
+  save(true);
+  mkScenario('New scenario '+scenarios.length,true);
+  clearUI(); loadDefaults(); renderBar(); save(true); recalc();
+}
+function switchSc(id,saveFirst){
+  if(saveFirst!==false && activeId) save(true);
+  activeId=id;
+  const sc=scenarios.find(s=>s.id===id);
+  if(!sc||!sc.data){ loadDefaults(); recalc(); return; }
+  applyData(sc.data);
+  dirty=false; updSaveBtn(); recalc();
+}
+function save(silent){
+  const sc=scenarios.find(s=>s.id===activeId); if(!sc) return;
+  sc.data=captureData();
+  try{ localStorage.setItem(SKEY,JSON.stringify(scenarios)); }catch(e){}
+  dirty=false;
+  if(!silent){
+    const b=document.getElementById('saveBtn');
+    b.textContent='✓ Saved'; b.classList.add('saved');
+    setTimeout(()=>{ b.textContent='✓ Save'; b.classList.remove('saved'); },1800);
+  }
+  updSaveBtn();
+}
+function saveScenario(){ save(false); }
+function delScenario(id){
+  if(scenarios.length<=1){ alert('Need at least one scenario.'); return; }
+  scenarios=scenarios.filter(s=>s.id!==id);
+  if(activeId===id) switchSc(scenarios[0].id,false);
+  try{ localStorage.setItem(SKEY,JSON.stringify(scenarios)); }catch(e){}
+  renderBar();
+}
+function renameScenario(id){
+  const sc=scenarios.find(s=>s.id===id); if(!sc) return;
+  document.getElementById('renameInput').value=sc.name;
+  document.getElementById('renameModal').dataset.tid=id;
+  document.getElementById('renameModal').classList.add('open');
+  setTimeout(()=>document.getElementById('renameInput').select(),50);
+}
+function confirmRename(){
+  const id=document.getElementById('renameModal').dataset.tid;
+  const val=document.getElementById('renameInput').value.trim(); if(!val) return;
+  const sc=scenarios.find(s=>s.id===id);
+  if(sc){ sc.name=val; try{ localStorage.setItem(SKEY,JSON.stringify(scenarios)); }catch(e){} renderBar(); }
+  closeModal();
+}
+function closeModal(){ document.getElementById('renameModal').classList.remove('open'); }
+document.getElementById('renameModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeModal(); });
+document.getElementById('renameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmRename(); if(e.key==='Escape') closeModal(); });
+function exportAll(){
+  save(true);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(scenarios,null,2)],{type:'application/json'}));
+  a.download='fi-scenarios.json'; a.click();
+}
+function md(){ if(!dirty){ dirty=true; updSaveBtn(); } }
+function updSaveBtn(){
+  const b=document.getElementById('saveBtn');
+  if(dirty){ b.textContent='● Save'; b.style.color='var(--amber)'; b.style.borderColor='rgba(244,165,53,0.3)'; }
+  else { b.textContent='✓ Save'; b.style.color=''; b.style.borderColor=''; }
+}
+function renderBar(){
+  const bar=document.getElementById('scBar');
+  Array.from(bar.querySelectorAll('.sc-tab')).forEach(e=>e.remove());
+  const div=bar.querySelector('.sc-div');
+  scenarios.forEach(sc=>{
+    const t=document.createElement('div');
+    t.className='sc-tab'+(sc.id===activeId?' active':'');
+    t.innerHTML=`<span class="sc-dot" style="background:${sc.color}"></span><span ondblclick="renameScenario('${sc.id}')" title="Double-click to rename">${esc(sc.name)}</span><button class="sc-rm" onclick="event.stopPropagation();delScenario('${sc.id}')" title="Delete">×</button>`;
+    t.addEventListener('click',()=>{ if(sc.id!==activeId){ switchSc(sc.id,true); renderBar(); } });
+    bar.insertBefore(t,div);
+  });
+}
+
+// ── CAPTURE / APPLY ──────────────────────────────────────────────────────────
+function captureData(){
+  return {
+    currentAge:+gv('currentAge'), retireAge:+gv('retireAge'),
+    annualSpend:+gv('annualSpend'), swr:+gv('swr'),
+    stocks:stocks.map(s=>({...s})),
+    rentals:rentals.map(r=>({...r})),
+    projected:projected.map(p=>({...p})),
+    planEnabled:document.getElementById('planEnabled').checked,
+    planStart:+gv('planStart'), planCadence:+gv('planCadence'),
+    planPrice:+gv('planPrice'), planDown:+gv('planDown'),
+    planRate:+gv('planRate'), planTerm:+gv('planTerm'),
+    planApp:+gv('planApp'), planRentG:+gv('planRentG'),
+    planCFMode:document.getElementById('planCFMode').value,
+    planCFAmt:+gv('planCFAmt'),
+    skId, rnId, pjId
+  };
+}
+function applyData(d){
+  clearUI();
+  sf('currentAge',d.currentAge||30); sf('retireAge',d.retireAge||60);
+  sf('annualSpend',d.annualSpend||80000); sf('swr',d.swr||4);
+  skId=d.skId||0; rnId=d.rnId||0; pjId=d.pjId||0;
+  (d.stocks||[]).forEach(s=>addStock(s,true));
+  (d.rentals||[]).forEach(r=>addRental(r,true));
+  (d.projected||[]).forEach(p=>addProjectedCard(p,true));
+  const pe=!!d.planEnabled;
+  document.getElementById('planEnabled').checked=pe;
+  document.getElementById('planBody').style.display=pe?'':'none';
+  document.getElementById('projCard').style.display=(pe&&(d.projected||[]).length>0)?'':'none';
+  sf('planStart',d.planStart||33); sf('planCadence',d.planCadence||3);
+  sf('planPrice',d.planPrice||400000); sf('planDown',d.planDown||20);
+  sf('planRate',d.planRate||6.5); sf('planTerm',d.planTerm||30);
+  sf('planApp',d.planApp||3); sf('planRentG',d.planRentG||3);
+  document.getElementById('planCFMode').value=d.planCFMode||'breakeven';
+  sf('planCFAmt',d.planCFAmt||200);
+  togglePlanCF();
+}
+function clearUI(){
+  stocks=[]; rentals=[]; projected=[];
+  document.getElementById('stockList').innerHTML='';
+  document.getElementById('rentalList').innerHTML='';
+  document.getElementById('projList').innerHTML='';
+  document.getElementById('projCard').style.display='none';
+}
+function gv(id){ const e=document.getElementById(id); return e?e.value:''; }
+function sf(id,val){ const e=document.getElementById(id); if(e) e.value=val; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function togglePlanCF(){ document.getElementById('planCFRow').style.display=document.getElementById('planCFMode').value==='custom'?'':'none'; }
+function onPlanToggle(){
+  const on=document.getElementById('planEnabled').checked;
+  document.getElementById('planBody').style.display=on?'':'none';
+  if(!on){ projected=[]; document.getElementById('projList').innerHTML=''; document.getElementById('projCard').style.display='none'; }
+  md(); recalc();
+}
+
+// ── EXPENSE RESERVE ──────────────────────────────────────────────────────────
+function calcReserve(item, rent){
+  const m=item.expMode||'none';
+  if(m==='none') return 0;
+  if(m==='pct')  return rent*(item.expPct||0)/100;
+  if(m==='fixed') return item.expFixed||0;
+  if(m==='both') return Math.max(rent*(item.expPct||0)/100, item.expFixed||0);
+  return 0;
+}
+
+// ── STOCK ────────────────────────────────────────────────────────────────────
+function addStock(d={}, suppress){
+  const id=d.id!==undefined?d.id:skId++;
+  const color=d.color||SKC[stocks.length%SKC.length];
+  const s={id,color,name:d.name||'Investment Account',balance:d.balance||50000,contrib:d.contrib||6000,rate:d.rate||7};
+  stocks.push(s);
+  const el=document.createElement('div');
+  el.className='acct-item'; el.id='sk'+id;
+  el.innerHTML=`
+    <div class="acct-hdr" onclick="togStock(${id})">
+      <span class="acct-dot" style="background:${color}"></span>
+      <input class="acct-name" value="${esc(s.name)}" onclick="event.stopPropagation()" onchange="updStock(${id},'name',this.value)">
+      <span class="badge stock">stock</span>
+      <button class="acct-tog" id="skt${id}">▲</button>
+      <button class="acct-rm" onclick="event.stopPropagation();rmStock(${id})">×</button>
+    </div>
+    <div class="stock-fields" id="skf${id}">
+      <div class="field"><label>Balance</label><div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${s.balance}" step="1000" onchange="updStock(${id},'balance',+this.value)"></div></div>
+      <div class="field"><label>Annual contrib.</label><div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${s.contrib}" step="500" onchange="updStock(${id},'contrib',+this.value)"></div></div>
+      <div class="field" style="grid-column:1/-1"><label>Expected annual return</label><div class="iw"><input type="number" value="${s.rate}" step="0.5" min="0" max="25" class="sfx" onchange="updStock(${id},'rate',+this.value)"><span class="is">%</span></div></div>
+    </div>`;
+  document.getElementById('stockList').appendChild(el);
+  if(!suppress){ md(); recalc(); }
+}
+function togStock(id){
+  const f=document.getElementById('skf'+id), t=document.getElementById('skt'+id);
+  const h=f.classList.toggle('collapsed'); t.textContent=h?'▼':'▲';
+}
+function updStock(id,k,v){ const s=stocks.find(x=>x.id===id); if(s){ s[k]=v; md(); recalc(); } }
+function rmStock(id){ stocks=stocks.filter(x=>x.id!==id); document.getElementById('sk'+id)?.remove(); md(); recalc(); }
+
+// ── RENTAL CARD BUILDER ──────────────────────────────────────────────────────
+function buildRentalCard(r, listId, idPfx, togPfx, badgeClass, isProj, updFn, rmFn){
+  const el=document.createElement('div');
+  el.className='acct-item'; el.id=idPfx+r.id;
+  const uid=idPfx+'_'+r.id;
+  const expMode=r.expMode||'none';
+  const showPct=expMode==='pct'||expMode==='both';
+  const showFixed=expMode==='fixed'||expMode==='both';
+  const reserveNow=calcReserve(r,r.rent);
+  const purchField=isProj?`<div class="field" style="grid-column:1/-1"><label>Purchase age</label><div class="iw"><input type="number" value="${r.purchaseAge||33}" step="1" min="18" max="80" onchange="${updFn}(${r.id},'purchaseAge',+this.value)"></div></div>`:'';
+
+  el.innerHTML=`
+    <div class="acct-hdr" onclick="togRental('${idPfx}',${r.id})">
+      <span class="acct-dot" style="background:${r.color}"></span>
+      <input class="acct-name" value="${esc(r.name)}" onclick="event.stopPropagation()" onchange="${updFn}(${r.id},'name',this.value)">
+      <span class="badge ${badgeClass}">${isProj?'projected':'rental'}</span>
+      <button class="acct-tog" id="${togPfx}${r.id}">▲</button>
+      <button class="acct-rm" onclick="event.stopPropagation();${rmFn}(${r.id})">×</button>
+    </div>
+    <div class="rental-fields" id="${idPfx}f${r.id}">
+      <div class="r-tabs">
+        <button class="r-tab active" id="${uid}_tp" onclick="swRTab('${uid}','prop')">Property</button>
+        <button class="r-tab"        id="${uid}_te" onclick="swRTab('${uid}','exp')">Vacancy &amp; Expenses</button>
+      </div>
+      <div class="r-panel active" id="${uid}_pp">${purchField}
+        <div class="field"><label>Property value</label><div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${Math.round(r.value)}" step="5000" onchange="${updFn}(${r.id},'value',+this.value)"></div></div>
+        <div class="field"><label>Loan amount</label><div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${Math.round(r.mortgage)}" step="5000" onchange="${updFn}(${r.id},'mortgage',+this.value)"></div></div>
+        <div class="field"><label>Mortgage rate</label><div class="iw"><input type="number" value="${r.mortRate}" step="0.1" min="1" max="20" class="sfx" onchange="${updFn}(${r.id},'mortRate',+this.value)"><span class="is">%</span></div></div>
+        <div class="field"><label>Loan term (yrs)</label><div class="iw"><input type="number" value="${r.termYears}" step="1" min="1" max="30" onchange="${updFn}(${r.id},'termYears',+this.value)"></div></div>
+        <div class="field"><label>${isProj?'Starting rent':'Gross monthly rent'}</label><div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${Math.round(r.rent)}" step="50" onchange="${updFn}(${r.id},'rent',+this.value)"></div></div>
+        <div class="field"><label>Monthly payment (P&amp;I)</label><div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${Math.round(r.payment)}" step="50" onchange="${updFn}(${r.id},'payment',+this.value)"></div></div>
+        <div class="field"><label>Appreciation / yr</label><div class="iw"><input type="number" value="${r.appreciation}" step="0.5" min="0" max="20" class="sfx" onchange="${updFn}(${r.id},'appreciation',+this.value)"><span class="is">%</span></div></div>
+        <div class="field"><label>Rent growth / yr</label><div class="iw"><input type="number" value="${r.rentGrowth}" step="0.5" min="0" max="20" class="sfx" onchange="${updFn}(${r.id},'rentGrowth',+this.value)"><span class="is">%</span></div></div>
+      </div>
+      <div class="r-panel" id="${uid}_pe">
+        <div class="field" style="grid-column:1/-1">
+          <label>Reserve method</label>
+          <div class="iw"><select onchange="onExpMode('${uid}',${r.id},'${updFn}',this.value)">
+            <option value="none"  ${expMode==='none' ?'selected':''}>None</option>
+            <option value="pct"   ${expMode==='pct'  ?'selected':''}>% of gross rent</option>
+            <option value="fixed" ${expMode==='fixed'?'selected':''}>Fixed $/month</option>
+            <option value="both"  ${expMode==='both' ?'selected':''}>% of rent + fixed minimum</option>
+          </select></div>
+        </div>
+        <div class="field" id="${uid}_pw" style="${showPct?'':'display:none'}">
+          <label>% of rent (vacancy, mgmt, CapEx)</label>
+          <div class="iw"><input type="number" value="${r.expPct}" step="1" min="0" max="80" class="sfx" onchange="${updFn}(${r.id},'expPct',+this.value)"><span class="is">%</span></div>
+        </div>
+        <div class="field" id="${uid}_fw" style="${showFixed?'':'display:none'}">
+          <label>Fixed monthly reserve ($)</label>
+          <div class="iw"><span class="ip">$</span><input type="number" class="pfx" value="${r.expFixed}" step="50" min="0" onchange="${updFn}(${r.id},'expFixed',+this.value)"></div>
+        </div>
+        <div class="exp-sum">
+          <span class="exp-sum-lbl">Monthly reserve now</span>
+          <span class="exp-sum-val" id="${uid}_es">${reserveNow>0?'-'+fmt(reserveNow)+'/mo':'$0/mo'}</span>
+        </div>
+        <p class="exp-note">Subtracted from cashflow permanently — even after the mortgage is paid off. Covers vacancy, maintenance, management &amp; CapEx.</p>
+      </div>
+    </div>`;
+  document.getElementById(listId).appendChild(el);
+}
+
+function swRTab(uid, tab){
+  ['prop','exp'].forEach(t=>{
+    document.getElementById(uid+'_t'+t[0])?.classList.toggle('active',t===tab);
+    document.getElementById(uid+'_p'+t[0])?.classList.toggle('active',t===tab);
+  });
+}
+
+function onExpMode(uid, id, updFn, mode){
+  const showPct=mode==='pct'||mode==='both';
+  const showFixed=mode==='fixed'||mode==='both';
+  const pw=document.getElementById(uid+'_pw'), fw=document.getElementById(uid+'_fw');
+  if(pw) pw.style.display=showPct?'':'none';
+  if(fw) fw.style.display=showFixed?'':'none';
+  window[updFn](id,'expMode',mode);
+}
+
+function refreshExpSum(uid, item){
+  const el=document.getElementById(uid+'_es'); if(!el) return;
+  const r=calcReserve(item,item.rent);
+  el.textContent=r>0?'-'+fmt(r)+'/mo':'$0/mo';
+}
+
+function togRental(idPfx, id){
+  const f=document.getElementById(idPfx+'f'+id), t=document.getElementById(idPfx.replace('f','')+'t'+id) || document.getElementById('rnt'+id) || document.getElementById('pjt'+id);
+  // Find the tog button more reliably
+  const hdr=document.getElementById(idPfx+id)?.querySelector('.acct-tog');
+  if(!f||!hdr) return;
+  const h=f.classList.toggle('collapsed'); hdr.textContent=h?'▼':'▲';
+}
+
+// ── OWNED RENTAL ─────────────────────────────────────────────────────────────
+function addRental(d={}, suppress){
+  const id=d.id!==undefined?d.id:rnId++;
+  const color=d.color||RNC[rentals.length%RNC.length];
+  const r={id,color,name:d.name||'Rental Property',value:d.value||350000,mortgage:d.mortgage||280000,mortRate:d.mortRate||6.5,termYears:d.termYears||30,rent:d.rent||2800,payment:d.payment||2100,appreciation:d.appreciation||3,rentGrowth:d.rentGrowth||3,expMode:d.expMode||'none',expPct:d.expPct||0,expFixed:d.expFixed||0};
+  rentals.push(r);
+  buildRentalCard(r,'rentalList','rn','rnt',  'rental',false,'updRental','rmRental');
+  if(!suppress){ md(); recalc(); }
+}
+function updRental(id,k,v){
+  const r=rentals.find(x=>x.id===id); if(!r) return;
+  r[k]=v; refreshExpSum('rn_'+id,r); md(); recalc();
+}
+function rmRental(id){ rentals=rentals.filter(x=>x.id!==id); document.getElementById('rn'+id)?.remove(); md(); recalc(); }
+
+// ── PROJECTED RENTAL ─────────────────────────────────────────────────────────
+function addProjectedCard(d={}, suppress){
+  const id=d.id!==undefined?d.id:pjId++;
+  const color=d.color||PJC[projected.length%PJC.length];
+  const currentAge=+gv('currentAge')||30;
+  const pAge=d.purchaseAge||(currentAge+3);
+  const p={id,color,projected:true,purchaseAge:pAge,yearsFromNow:pAge-currentAge,name:d.name||'Projected Property',value:d.value||400000,mortgage:d.mortgage||320000,mortRate:d.mortRate||6.5,termYears:d.termYears||30,rent:d.rent||2100,payment:d.payment||2100,appreciation:d.appreciation||3,rentGrowth:d.rentGrowth||3,expMode:d.expMode||'none',expPct:d.expPct||0,expFixed:d.expFixed||0};
+  projected.push(p);
+  buildRentalCard(p,'projList','pj','pjt','proj',true,'updProjected','rmProjected');
+  document.getElementById('projCard').style.display='';
+  if(!suppress){ md(); recalc(); }
+}
+function addProjected(){ addProjectedCard(); }
+function updProjected(id,k,v){
+  const p=projected.find(x=>x.id===id); if(!p) return;
+  p[k]=v;
+  if(k==='purchaseAge') p.yearsFromNow=v-(+gv('currentAge')||30);
+  refreshExpSum('pj_'+id,p); md(); recalc();
+}
+function rmProjected(id){
+  projected=projected.filter(x=>x.id!==id);
+  document.getElementById('pj'+id)?.remove();
+  if(projected.length===0) document.getElementById('projCard').style.display='none';
+  md(); recalc();
+}
+
+// ── GENERATE FROM TEMPLATE ────────────────────────────────────────────────────
+function generateProjected(){
+  const currentAge=+gv('currentAge')||30, retireAge=+gv('retireAge')||60;
+  const startAge=+gv('planStart')||33, cadence=+gv('planCadence')||3;
+  const basePrice=+gv('planPrice')||400000, downPct=(+gv('planDown')||20)/100;
+  const mRate=+gv('planRate')||6.5, term=+gv('planTerm')||30;
+  const appRate=+gv('planApp')||3, rentG=+gv('planRentG')||3;
+  const cfMode=document.getElementById('planCFMode').value;
+  const cfAmt=+gv('planCFAmt')||0;
+
+  projected=[];
+  document.getElementById('projList').innerHTML='';
+  document.getElementById('projCard').style.display='none';
+
+  let n=0;
+  for(let age=startAge; age<retireAge; age+=cadence){
+    const yfn=age-currentAge;
+    if(yfn<0){ n++; continue; }
+    const price=basePrice*Math.pow(1+appRate/100,yfn);
+    const loan=price*(1-downPct);
+    const pmt=calcPmt(loan,mRate,term);
+    const rent=cfMode==='breakeven'?pmt:pmt+cfAmt;
+    addProjectedCard({id:pjId++,color:PJC[n%PJC.length],name:'Projected Property '+(n+1),purchaseAge:age,yearsFromNow:yfn,value:price,mortgage:loan,mortRate:mRate,termYears:term,rent,payment:pmt,appreciation:appRate,rentGrowth:rentG,expMode:'none',expPct:0,expFixed:0},true);
+    n++;
+  }
+  if(projected.length===0){ alert('No acquisitions fit. Adjust start age or cadence.'); return; }
+  md(); recalc();
+}
+
+// ── MATH ─────────────────────────────────────────────────────────────────────
+function mortBal(p,rate,pmt,yrs){
+  if(rate<=0) return Math.max(0,p-pmt*yrs*12);
+  const r=rate/100/12, m=yrs*12;
+  return Math.max(0, p*Math.pow(1+r,m) - pmt*(Math.pow(1+r,m)-1)/r);
+}
+function calcPmt(p,rate,term){
+  const r=rate/100/12, n=term*12;
+  if(r===0) return p/n;
+  return p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+}
+function fmt(n,d){
+  const abs=Math.abs(n), sign=n<0?'-':'';
+  if(abs>=1e6) return sign+'$'+(abs/1e6).toFixed(d!==undefined?d:2)+'M';
+  if(abs>=1000) return sign+'$'+Math.round(abs/1000)+'K';
+  return sign+'$'+Math.round(abs).toLocaleString();
+}
+function fmtM(n){ return (n>=0?'+':'')+fmt(n)+'/mo'; }
+function fmtY(n){ return (n>=0?'+':'')+fmt(n)+'/yr'; }
+function pct(n){ return Math.round(Math.min(n,999))+'%'; }
+function $s(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+
+// ── RECALC ────────────────────────────────────────────────────────────────────
+function recalc(){
+  const currentAge=+gv('currentAge')||30;
+  const retireAge=+gv('retireAge')||60;
+  const annualSpend=+gv('annualSpend')||80000;
+  const swr=(+gv('swr')||4)/100;
+  const years=Math.max(retireAge-currentAge,1);
+
+  $s('h-swrsub',`at ${(swr*100).toFixed(1)}% SWR`);
+  const fiTarget=annualSpend/swr;
+
+  // sync yearsFromNow
+  projected.forEach(p=>{ p.yearsFromNow=p.purchaseAge-currentAge; });
+  const allR=[...rentals,...projected];
+
+  const labels=[], skSeries=stocks.map(()=>[]), rnEqSeries=allR.map(()=>[]);
+  const totalSk=[], totalEq=[], nwArr=[], cfArr=[];
+
+  for(let y=0; y<=years; y++){
+    labels.push(currentAge+y);
+    let ts=0;
+    stocks.forEach((s,si)=>{
+      const r=s.rate/100; let v=s.balance*Math.pow(1+r,y);
+      for(let k=1;k<=y;k++) v+=s.contrib*Math.pow(1+r,y-k);
+      skSeries[si].push(Math.round(v)); ts+=v;
+    });
+    totalSk.push(Math.round(ts));
+
+    let te=0, tcf=0;
+    allR.forEach((r,ri)=>{
+      const yfp=r.projected?Math.max(0,r.yearsFromNow||0):0;
+      if(y<yfp){ rnEqSeries[ri].push(0); return; }
+      const yo=y-yfp;
+      const val=r.value*Math.pow(1+r.appreciation/100,yo);
+      const bal=mortBal(r.mortgage,r.mortRate,r.payment,Math.min(yo,r.termYears));
+      const eq=Math.max(0,val-bal);
+      rnEqSeries[ri].push(Math.round(eq)); te+=eq;
+      const rent=r.rent*Math.pow(1+r.rentGrowth/100,yo);
+      const reserve=calcReserve(r,rent);
+      tcf += rent - (yo<r.termYears?r.payment:0) - reserve;
+    });
+    totalEq.push(Math.round(te)); nwArr.push(Math.round(ts+te)); cfArr.push(Math.round(tcf));
+  }
+
+  const finalSk=totalSk[years], finalNW=nwArr[years];
+  const finalCF=cfArr[years], skWithdraw=finalSk*swr;
+  const totalIncome=skWithdraw+finalCF*12;
+  const cfNow=cfArr[0];
+  const curSk=stocks.reduce((s,x)=>s+x.balance,0);
+  const curEq=rentals.reduce((s,r)=>s+Math.max(0,r.value-r.mortgage),0);
+  const curNW=curSk+curEq;
+  const fiPct=Math.min(100,(curNW/fiTarget)*100);
+
+  // Coast FI with rental offset
+  const rentalAtRetire=finalCF*12;
+  const skGap=Math.max(0,annualSpend-rentalAtRetire);
+  const skFITarget=skGap/swr;
+  const coastNum=skFITarget>0?skFITarget/Math.pow(1.07,years):0;
+  const coastPct=coastNum>0?Math.min(100,(curSk/coastNum)*100):100;
+  let coastAge=null;
+  for(let y=0;y<=years;y++){
+    const needed=skFITarget/Math.pow(1.07,years-y);
+    if(totalSk[y]>=needed&&coastAge===null) coastAge=currentAge+y;
+  }
+
+  // DOM
+  $s('h-fitarget',fmt(fiTarget)); $s('h-nwnow',fmt(curNW));
+  $s('h-nwretire',fmt(finalNW)); $s('h-yearsaway','in '+years+' years');
+  $s('h-fipct',pct(fiPct));
+  $s('h-cfnow',fmt(cfNow)+'/mo');
+  $s('h-cfretire',fmt(finalCF+skWithdraw/12)+'/mo');
+  $s('p-fipct',pct(fiPct)); $s('p-coastpct',pct(coastPct));
+  document.getElementById('fiBar').style.width=fiPct+'%';
+  document.getElementById('coastBar').style.width=coastPct+'%';
+
+  const badge=document.getElementById('fiBadge');
+  if(finalNW>=fiTarget){ badge.className='fi-badge on'; $s('fiBadgeText','On track for FI'); }
+  else { badge.className='fi-badge off'; $s('fiBadgeText','Building toward FI'); }
+
+  const cb=document.getElementById('coastBanner');
+  const rnNote=rentalAtRetire>0?` Rental income covers ${fmt(rentalAtRetire)}/yr — stocks need to generate ${fmt(skGap)}/yr (${fmt(skFITarget)} portfolio).`:'';
+  if(coastNum<=0||(coastAge!==null&&coastAge<=currentAge)){
+    cb.className='coast-banner reached';
+    cb.textContent='Coast FI reached — your portfolio and rental income will cover retirement without further stock contributions.'+rnNote;
+  } else if(coastAge!==null){
+    cb.className='coast-banner reached';
+    cb.textContent=`Coast FI at age ${coastAge} — ${coastAge-currentAge} years away.${rnNote}`;
+  } else {
+    cb.className='coast-banner';
+    cb.textContent=`Not yet at Coast FI. Stock target today: ${fmt(coastNum)}.${rnNote}`;
+  }
+
+  $s('s-stocks',fmtY(skWithdraw)); $s('s-rental',fmtY(finalCF*12));
+  $s('s-total',fmtY(totalIncome)); $s('s-goal',fmt(annualSpend));
+  $s('s-monthly',fmt(totalIncome/12)+'/mo');
+
+  renderGrowth(labels,skSeries,rnEqSeries,nwArr,fiTarget,allR);
+  renderCF(labels,cfArr,allR);
+  renderPropTable(years,allR);
+  renderStockTable(years);
+}
+
+// ── CHARTS ───────────────────────────────────────────────────────────────────
+function renderGrowth(labels,skSeries,rnEqSeries,nwArr,fiTarget,allR){
+  const tc='rgba(255,255,255,0.3)', gc='rgba(255,255,255,0.05)';
+  const ds=[];
+  stocks.forEach((s,i)=>ds.push({label:s.name,data:skSeries[i],backgroundColor:s.color+'AA',stack:'s',borderWidth:0}));
+  allR.forEach((r,i)=>ds.push({label:r.name+' equity',data:rnEqSeries[i],backgroundColor:r.color+'AA',stack:'s',borderWidth:0}));
+  ds.push({type:'line',label:'Total net worth',data:nwArr,borderColor:'rgba(255,255,255,0.4)',backgroundColor:'transparent',borderWidth:1.5,borderDash:[4,3],pointRadius:0,tension:0.4});
+  ds.push({type:'line',label:'FI target',data:Array(labels.length).fill(fiTarget),borderColor:'#c8f064',backgroundColor:'transparent',borderWidth:1.5,borderDash:[6,4],pointRadius:0,tension:0});
+  if(gChart) gChart.destroy();
+  gChart=new Chart(document.getElementById('growthChart'),{
+    type:'bar',data:{labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e24',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0efe8',bodyColor:'#9997a0',callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmt(ctx.parsed.y)}}},
+      scales:{x:{stacked:true,ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{stacked:true,ticks:{color:tc,font:{size:11},callback:v=>fmt(v,1)},grid:{color:gc}}}}
+  });
+  const leg=document.getElementById('growthLegend'); leg.innerHTML='';
+  [...stocks.map(s=>({label:s.name,color:s.color})),
+   ...allR.map(r=>({label:r.name+(r.projected?' (proj.)':'')+' equity',color:r.color})),
+   {label:'Net worth',color:'rgba(255,255,255,0.4)',dash:true},
+   {label:'FI target',color:'#c8f064',dash:true}
+  ].forEach(item=>{
+    const el=document.createElement('span'); el.className='leg-item';
+    el.innerHTML=`<span class="leg-sw" style="background:${item.color}${item.dash?';opacity:0.7':''}"></span>${item.label}`;
+    leg.appendChild(el);
+  });
+}
+function renderCF(labels,cfArr,allR){
+  const tc='rgba(255,255,255,0.3)',gc='rgba(255,255,255,0.05)';
+  const card=document.getElementById('cfCard');
+  if(allR.length===0){ card.style.display='none'; return; }
+  card.style.display='';
+  if(cfChart) cfChart.destroy();
+  cfChart=new Chart(document.getElementById('cfChart'),{
+    type:'line',data:{labels,datasets:[
+      {label:'Monthly cashflow',data:cfArr,borderColor:'#3ecfb2',backgroundColor:'rgba(62,207,178,0.07)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},
+      {label:'Breakeven',data:Array(labels.length).fill(0),borderColor:'rgba(255,255,255,0.12)',borderDash:[4,3],pointRadius:0,borderWidth:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e24',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0efe8',bodyColor:'#9997a0',callbacks:{label:ctx=>' Net cashflow: '+fmt(ctx.parsed.y)+'/mo'}}},
+      scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11},callback:v=>fmt(v)},grid:{color:gc}}}}
+  });
+}
+function renderPropTable(years,allR){
+  const tbody=document.getElementById('propTbody'), card=document.getElementById('propCard');
+  tbody.innerHTML='';
+  if(allR.length===0){ card.style.display='none'; return; }
+  card.style.display='';
+  let tV=0,tE=0,tCn=0,tCr=0;
+  allR.forEach(r=>{
+    const yfp=r.projected?Math.max(0,r.yearsFromNow||0):0;
+    const yo=Math.max(0,years-yfp);
+    const val=r.value*Math.pow(1+r.appreciation/100,yo);
+    const bal=mortBal(r.mortgage,r.mortRate,r.payment,Math.min(yo,r.termYears));
+    const eq=Math.max(0,val-bal);
+    const cfNow=r.projected?0:(r.rent-r.payment-calcReserve(r,r.rent));
+    const rentRet=r.rent*Math.pow(1+r.rentGrowth/100,yo);
+    const resRet=calcReserve(r,rentRet);
+    const cfRet=rentRet-(yo<r.termYears?r.payment:0)-resRet;
+    tV+=val; tE+=eq; tCn+=cfNow; tCr+=cfRet;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${r.color};margin-right:7px;vertical-align:middle"></span>${esc(r.name)}</td><td class="${r.projected?'purp':'muted'}">${r.projected?'projected':'owned'}</td><td>${fmt(val)}</td><td class="pos">${fmt(eq)}</td><td class="${cfNow>=0?'pos':'neg'}">${r.projected?'—':fmtM(cfNow)}</td><td class="${cfRet>=0?'pos':'neg'}">${fmtM(cfRet)}</td>`;
+    tbody.appendChild(tr);
+  });
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="muted">Total</td><td></td><td>${fmt(tV)}</td><td class="pos">${fmt(tE)}</td><td class="${tCn>=0?'pos':'neg'}">${fmtM(tCn)}</td><td class="${tCr>=0?'pos':'neg'}">${fmtM(tCr)}</td>`;
+  tbody.appendChild(tr);
+}
+function renderStockTable(years){
+  const tbody=document.getElementById('stockTbody'); tbody.innerHTML='';
+  let tot=0;
+  stocks.forEach(s=>{
+    const r=s.rate/100; let v=s.balance*Math.pow(1+r,years);
+    for(let k=1;k<=years;k++) v+=s.contrib*Math.pow(1+r,years-k);
+    tot+=v;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${s.color};margin-right:7px;vertical-align:middle"></span>${esc(s.name)}</td><td>${fmt(s.balance)}</td><td>${fmtY(s.contrib)}</td><td class="muted">${s.rate.toFixed(1)}%</td><td class="pos">${fmt(v)}</td>`;
+    tbody.appendChild(tr);
+  });
+  if(stocks.length>1){ const tr=document.createElement('tr'); tr.innerHTML=`<td class="muted">Total</td><td></td><td></td><td></td><td class="pos">${fmt(tot)}</td>`; tbody.appendChild(tr); }
+}
+
+init();
+</script>
+</body>
+</html>
